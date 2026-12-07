@@ -1,0 +1,122 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Android x86 8.1-r6 Online</title>
+
+<style>
+body{
+    margin:0;
+    background:#111;
+    color:#fff;
+    font-family:Arial,sans-serif;
+    text-align:center;
+}
+
+header{
+    padding:20px;
+}
+
+#screen_container{
+    margin:auto;
+    width:95%;
+    max-width:1024px;
+    min-height:600px;
+    border:1px solid #444;
+    background:#000;
+}
+
+button{
+    padding:10px 18px;
+    margin:5px;
+    font-size:16px;
+    cursor:pointer;
+}
+
+#status{
+    margin-top:10px;
+    color:#00ff88;
+    font-weight:bold;
+}
+
+#warning{
+    color:#ffb347;
+    margin-top:10px;
+    font-size:14px;
+}
+</style>
+</head>
+<body>
+
+<header>
+    <h1>Android x86 8.1-r6</h1>
+
+    <button id="startBtn">Start Android</button>
+    <button id="fullscreenBtn">Fullscreen</button>
+
+    <div id="status">Ready</div>
+
+    <div id="warning">
+        First boot may take several minutes because the ISO is downloaded from Internet Archive.
+    </div>
+</header>
+
+<div id="screen_container"></div>
+
+<script src="https://copy.sh/v86/build/libv86.js"></script>
+
+<script>
+let emulator = null;
+
+const status = document.getElementById("status");
+
+document.getElementById("startBtn").onclick = function(){
+
+    if(emulator){
+        return;
+    }
+
+    status.textContent = "Starting emulator...";
+
+    emulator = new V86({
+        wasm_path: "https://copy.sh/v86/build/v86.wasm",
+
+        memory_size: 512 * 1024 * 1024,
+        vga_memory_size: 32 * 1024 * 1024,
+
+        screen_container: document.getElementById("screen_container"),
+
+        cdrom: {
+            url: "https://archive.org/download/android-x86-8.1-r6/android-x86-8.1-r6.iso"
+        },
+
+        autostart: true
+    });
+
+    emulator.add_listener("emulator-ready", function(){
+        status.textContent = "Emulator started";
+    });
+
+    emulator.add_listener("download-progress", function(e){
+        if(e && e.file_index !== undefined){
+            status.textContent =
+                "Downloading Android image... " +
+                Math.floor(e.loaded / 1024 / 1024) +
+                " MB";
+        }
+    });
+};
+
+document.getElementById("fullscreenBtn").onclick = function(){
+
+    const el = document.getElementById("screen_container");
+
+    if(el.requestFullscreen){
+        el.requestFullscreen();
+    }
+};
+</script>
+
+</body>
+</html>
